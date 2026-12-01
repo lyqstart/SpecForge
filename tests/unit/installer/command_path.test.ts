@@ -103,6 +103,23 @@ describe("installed CLI PATH guidance", () => {
 
   it("reports a missing PATH entry even if the installed binary exists", () => {
     const { root } = installFixture()
+    if (process.platform !== "win32") {
+      const lookup = spawnSync("/bin/sh", ["-c", "command -v specforge"], {
+        env: { PATH: fixture },
+        encoding: "utf8",
+        timeout: 5000,
+      })
+      console.info("NATIVE_MISSING_COMMAND_LOOKUP", {
+        status: lookup.status,
+        stdout: lookup.stdout,
+        stderr: lookup.stderr,
+      })
+      expect(lookup.error).toBeUndefined()
+      expect(lookup.signal).toBeNull()
+      expect(lookup.status).toBeGreaterThan(0)
+      expect(lookup.stdout).toBe("")
+      expect(lookup.stderr).toBe("")
+    }
     expect(inspectInstalledCommand(root, { pathValue: fixture }).status).toBe(
       "missing",
     )

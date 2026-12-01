@@ -119,7 +119,9 @@ export function inspectInstalledCommand(
     ]
   } else if (platform === "linux" || platform === "darwin") {
     shell = "/bin/sh"
-    args = ["-c", "command -v specforge"]
+    // POSIX shells use different nonzero statuses for an absent command.
+    // Normalize only the completed lookup; spawn errors and stderr stay rejected.
+    args = ["-c", "if command -v specforge; then exit 0; else exit 1; fi"]
   } else {
     return result("unverified")
   }
