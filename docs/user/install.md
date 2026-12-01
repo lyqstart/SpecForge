@@ -22,7 +22,7 @@ bun scripts/sf-installer.ts verify
 
 安装器将共享 Agent、Tool、Skill、Plugin 写入 OpenCode 配置根，把 SpecForge 私有运行依赖与二进制写入 `<OpenCode config>/sf-user/`，并把安装清单写到 `<OpenCode config>/specforge-manifest.json`。
 
-安装器不会静默修改用户 PATH。若成功回执提示当前 shell 尚不能运行 `specforge`，复制其中的一次性 PATH 配置命令；完成后当前窗口和新终端都使用短命令。完整说明见 [CLI 安装与运行配置](../cli/installation-setup.md)。
+安装器不会静默修改用户 PATH。成功回执会核验短命令是否解析到已安装文件；仅有 PATH 目录成员不能证明可用。需要时复制回执中的幂等配置命令，再在当前窗口和新终端核对实际命令位置；若有同名程序、别名或函数冲突，先处理冲突。完整说明见 [CLI 安装与运行配置](../cli/installation-setup.md)。
 
 安装完成后先启动独立 daemon：
 

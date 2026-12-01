@@ -21,18 +21,27 @@ bun scripts/sf-installer.ts verify
 <OpenCode config>/specforge-manifest.json
 ```
 
-Installer 不静默修改用户 PATH。安装/升级成功回执会显示实际 CLI 目录；如果当前 PowerShell 找不到 `specforge`，复制回执中的一次性命令即可同时更新用户 PATH 和当前窗口。默认 Windows 配置根的等价命令是：
+Installer 不静默修改用户 PATH。安装/升级成功回执会显示实际 CLI 目录，并用原生命令查找核验 `specforge` 是否解析到本次安装文件；仅有目录出现在 PATH 中不算可用。检查不执行查找到的程序，也不加载 shell profile。无法完成查找、找不到文件、或优先命中另一份同名程序时，回执分别说明，不报告可用。父终端中自行定义的别名或函数还需在该终端核对。
+
+需要配置时，复制回执中的一次性命令；重复执行不会重复加入已有目录。默认 Windows 配置根的等价命令是：
 
 ```powershell
 $sfBin = "$HOME\.config\opencode\sf-user\bin"
-$entries = @(([Environment]::GetEnvironmentVariable('Path', 'User') -split ';') | Where-Object { $_ })
-if ($entries -notcontains $sfBin) {
-  [Environment]::SetEnvironmentVariable('Path', (($entries + $sfBin) -join ';'), 'User')
+$sfHasPath = { param([string]$value) @($value -split ';' | ForEach-Object { $_.Trim().Trim('"').TrimEnd('\', '/') }) -contains $sfBin.TrimEnd('\', '/') }
+$sfUserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+if (-not (& $sfHasPath $sfUserPath)) {
+  [Environment]::SetEnvironmentVariable('Path', ($sfBin + $(if ($sfUserPath) { ';' + $sfUserPath })), 'User')
 }
-$env:Path = "$sfBin;$env:Path"
+if (-not (& $sfHasPath $env:Path)) {
+  $env:Path = $sfBin + $(if ($env:Path) { ';' + $env:Path })
+}
+Remove-Variable sfBin, sfHasPath, sfUserPath -ErrorAction SilentlyContinue
+Get-Command specforge
 ```
 
-设置 `OPENCODE_CONFIG_DIR` 时必须使用成功回执显示的实际目录，不要照抄默认目录。Linux/macOS 在当前 shell 执行回执中的 `export PATH=...`，并把同一行加入当前 shell profile。绝对路径只用于首次诊断；日常操作统一使用 `specforge`。不要改用 npm-global 安装或 `npx specforge`，它们不是当前部署合同。
+设置 `OPENCODE_CONFIG_DIR` 时必须使用成功回执显示的实际目录，不要照抄默认目录。Linux/macOS 在当前 POSIX shell 执行回执中的 `case ... export PATH=...`，并把同一行加入 shell profile；这一条件式会保留已存在的目录，不重复前置。使用其他语法的 shell 时需按其配置方法设置。
+
+配置后在当前窗口和新终端分别核验：PowerShell 使用 `Get-Command specforge`，POSIX shell 使用 `command -v specforge`，结果应指向回执中的 CLI 目录。如同名程序、别名或函数优先命中，先处理该冲突；重复配置 PATH 不会替你删除别的安装或覆盖别名。绝对路径只用于首次诊断；日常操作统一使用 `specforge`。不要改用 npm-global 安装或 `npx specforge`，它们不是当前部署合同。
 
 首次启动：
 
