@@ -2,6 +2,12 @@ import path from 'node:path';
 import { CandidateManifestSchema } from '@specforge/types';
 import { SPEC_DIR_NAME } from '@specforge/types/directory-layout';
 import {
+  assertUnchanged,
+  isFormalSource,
+  parseFormalSourceJson,
+  readFormalModuleContract,
+} from './formal-module-read';
+import {
   readVerificationFileSnapshot,
   verificationId,
   canonicalVerificationJson,
@@ -47,12 +53,15 @@ export async function readGovernanceArtifact(projectRoot: string, input: Governa
     manifestFile,
     GOVERNANCE_READ_FILE_LIMIT
   );
+  const formal = isFormalSource(artifact);
   const manifest = CandidateManifestSchema.parse(
-    JSON.parse(manifestSnapshot.bytes.toString('utf8'))
+    formal
+      ? parseFormalSourceJson(manifestSnapshot.bytes)
+      : JSON.parse(manifestSnapshot.bytes.toString('utf8'))
   );
   if (manifest.work_item_id !== input.work_item_id)
     throw new Error('GOVERNANCE_READ_WORK_ITEM_MISMATCH');
-  if (artifact !== 'implementation_baseline.json') {
+  if (!formal && artifact !== 'implementation_baseline.json') {
     const matches = manifest.entries.filter(entry => entry.candidate_path === artifact);
     if (
       !artifact.startsWith('candidates/') ||
@@ -61,10 +70,12 @@ export async function readGovernanceArtifact(projectRoot: string, input: Governa
     )
       throw new Error('GOVERNANCE_READ_UNREGISTERED_ARTIFACT');
   }
-  const snapshot = await readVerificationFileSnapshot(
-    path.join(wiRoot, artifact),
-    GOVERNANCE_READ_FILE_LIMIT
-  );
+  const registered = formal
+    ? await readFormalModuleContract(projectRoot, artifact, manifest, GOVERNANCE_READ_FILE_LIMIT)
+    : undefined;
+  const snapshot =
+    registered?.snapshot ??
+    (await readVerificationFileSnapshot(path.join(wiRoot, artifact), GOVERNANCE_READ_FILE_LIMIT));
   // Decode the whole source first: no replacement characters or split UTF-8 code points.
   new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(snapshot.bytes);
   const raw = snapshot.bytes;
@@ -78,6 +89,11 @@ export async function readGovernanceArtifact(projectRoot: string, input: Governa
       identity: snapshot.identity,
       sha256,
       manifest_sha256: verificationId(manifestSnapshot.bytes),
+      ...(registered && {
+        manifest_identity: manifestSnapshot.identity,
+        spec_manifest: registered.specBinding,
+        base_spec_version: manifest.base_spec_version,
+      }),
     })
   );
   if (input.version !== undefined && input.version !== version)
@@ -85,12 +101,17 @@ export async function readGovernanceArtifact(projectRoot: string, input: Governa
   let end = Math.min(raw.length, offset + GOVERNANCE_READ_CHUNK_BYTES);
   while (end < raw.length && (raw[end] & 0xc0) === 0x80) end--;
   const chunk = raw.subarray(offset, end);
-  const manifestAfter = await readVerificationFileSnapshot(
-    manifestFile,
-    GOVERNANCE_READ_FILE_LIMIT
-  );
-  if (verificationId(manifestAfter.bytes) !== verificationId(manifestSnapshot.bytes))
-    throw new Error('GOVERNANCE_READ_MANIFEST_CHANGED');
+  if (registered) {
+    await registered.recheck();
+    await assertUnchanged(manifestFile, manifestSnapshot, GOVERNANCE_READ_FILE_LIMIT);
+  } else {
+    const manifestAfter = await readVerificationFileSnapshot(
+      manifestFile,
+      GOVERNANCE_READ_FILE_LIMIT
+    );
+    if (verificationId(manifestAfter.bytes) !== verificationId(manifestSnapshot.bytes))
+      throw new Error('GOVERNANCE_READ_MANIFEST_CHANGED');
+  }
   return {
     success: true,
     contract: GOVERNANCE_READ_CONTRACT,

@@ -4,7 +4,7 @@ import { daemon } from "./lib/thin-client";
 export default tool({
   description: `受控只读操作入口（SPS §9.2 / D18）。在 Runtime 内部读取，不启动 Shell 或子进程。
 支持 pwd/Get-Location、echo/Write-Output 字面文字、cat/type/Get-Content 文件、ls/dir/Get-ChildItem 目录、Test-Path、Get-FileHash/sha256sum，以及 sleep/Start-Sleep 的内部等待。
-只接受单条完整的字面参数；不展开变量、管道、重定向或复合语句。读取限制在项目普通文件；已登记候选和当前WI实现基线请使用 sf_governance_read。治理路径策略拒绝会锁存停点并取消受影响调用链，不得换原生读取继续本轮。
+只接受单条完整的字面参数；不展开变量、管道、重定向或复合语句。读取限制在项目普通文件。当前 WI 已登记候选、实现基线及已核实的正式模块契约请使用 sf_governance_read。治理路径策略拒绝会锁存停点并取消受影响调用链，不得换原生读取继续本轮。
 当前脚本、解释器、构建、测试、任意外部可执行文件均不可用，env/stdin 参数也拒绝。拒绝不是测试通过，不得改用其他 Shell、辅助脚本或原生 bash 重试。
 返回 success / exitCode / stdout / stderr / rejected / timeout；shell 始终为 null。`,
   args: {

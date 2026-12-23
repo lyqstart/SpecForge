@@ -753,7 +753,9 @@ AC 正文由需求 owner 持有。`AC-<MODULE_CODE>-<NNN>-<K>` 和旧式 `REQ-<M
 
 ### 治理原件完整读取与拒绝停机（SPS §9.2.9）
 
-- 当前 WI 已登记候选和 implementation_baseline.json 使用 `sf_governance_read`。从 offset=0 开始，后续严格携带返回的 version 和 next_offset，连续读到 eof=true；保留完整 sha256 与版本。不把单块、原生 Read 的长行截断、Grep 命中、Gate 回显或历史副本拼凑为完整当前原件。读取版本漂移或拒绝时停止依赖该原件的修复，不能猜测覆盖。
+- 当前 WI 已登记的非删除候选和 `implementation_baseline.json` 使用 `sf_governance_read`。
+- 对当前活动 WI 的正式模块契约，先核对 Candidate Manifest 中唯一的 `module_contract` 替换条目与正式 Spec Manifest 的模块登记。确认模块码、候选路径和正式目标后，优先用 `sf_governance_read` 读取正式目标，`artifact` 必须精确为 `.specforge/project/modules/<MODULE_CODE>/contracts.json`。Daemon 每块核验两份清单、基线规格版本、正式清单 SHA-256 前置条件和契约归属。不得猜测路径、试探未核实的目标或用候选替代正式原件。
+- 每份原件分别分页。从 offset=0 开始，后续保持同一 version，以返回的 next_offset 作为下一块 offset，连续读到 eof=true 后停止翻页，保留完整 sha256 与版本。不把单块、原生 Read 的长行截断、Grep 命中、Gate 回显或历史副本拼凑为完整当前原件。读取版本漂移或拒绝时停止依赖该原件的修复，不能猜测覆盖。
 - `sf_safe_bash` 仍不能读取治理文件。明确治理路径策略拒绝会由 Runtime 锁存 HardStop 并取消当前委派链生成；取消失败仍保留停点，不得换 read/grep/task 或其他入口继续本轮。恢复只由正式 owner 处理原拒绝和 resolution，不重发已保存指令，不扩大权限、不改冻结 Task。普通文件不存在、模型限流不等同这一特定策略拒绝。
 - 状态迁移及依赖其结果的读取必须串行：先等待迁移真实成功，再重新读取当前原件。相同 snapshot_id 不证明 captured_at、候选内容或全部未来路径均未变化。
 - 原始字节完整不证明业务语义通过，诊断 handoff 不等于 Candidate 就绪。原审查问题必须逐项给出真实修改、独立验证或未解决状态，不代用户批准。

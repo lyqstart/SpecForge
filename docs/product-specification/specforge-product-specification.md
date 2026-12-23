@@ -4,7 +4,7 @@
 >
 > Specification ID: SPS-1.0
 >
-> Product release version: 1.0.45
+> Product release version: 1.0.46
 >
 > Product version epoch: 1
 >
@@ -836,6 +836,8 @@ Runtime 从当前审批绑定的完整 Task 文件集合与同 WI/PSV 的冻结 
 ### 9.2.9 治理原件完整读取与有界策略拒绝停止
 
 治理文件的完整读取由 Daemon 的受控 `sf_governance_read` owner 提供，不扩大 D18、验证沙箱或应用文件权限。首期仅允许真实 sf-orchestrator、sf-requirements、sf-design、sf-task-planner 在现有 WI 中读取 Candidate Manifest 唯一登记且非删除的候选原件，以及该 WI 的 `implementation_baseline.json`；不接受任意路径，不读取 Runtime 私有历史、用户配置、凭据或其他 WI。读取受真实调用／角色／目录身份、权威 WI、已有 HardStop 与恢复互斥约束；不能凭调用者自报身份放行。
+
+同一受控工具另允许上述角色读取当前活动 WI 对应的正式模块契约。artifact 必须精确等于 `.specforge/project/modules/<MODULE_CODE>/contracts.json`。Daemon 按规范模块码派生路径，核对权威 WI、Candidate Manifest 唯一的 `module_contract` 替换条目、模块码、候选路径与正式目标，以及正式 Spec Manifest 中唯一的模块登记与契约路径。WI 的基线规格版本及正式清单原字节 SHA-256 前置条件必须与当前正式清单一致。正式契约应符合模块契约 Schema，文件和各条目均归属该模块。不得以候选副本、路径别名或调用者提供的摘要代替正式原件。每块均核验两份清单与正式原件，版本绑定它们的物理身份和原字节摘要。身份歧义、漂移或无法核实均拒绝，沿用下述停止与恢复规则。
 
 `governance-artifact-read/v1` 每次以同一打开文件核验普通单链接文件、祖先无链接、有限大小、严格 UTF-8 和读取前后物理身份。单文件至多 1 MiB，每块至多 2048 原始 UTF-8 字节，不在码点中间切割、不格式化、不补写、不静默截断。响应绑定原路径、完整文件 SHA-256、物理身份与 Manifest 身份派生的版本、偏移、下一偏移、块哈希及 EOF。后续块必须带前一版本，任何源／Manifest 漂移拒绝，不能跨版本拼接。全部连续块至 EOF 才构成完整读取；字节身份不证明业务语义或 Candidate 验收。依赖状态迁移的读取必须等待迁移真实完成，再重新读取；旧读回执不得冒充迁移后原件。
 
