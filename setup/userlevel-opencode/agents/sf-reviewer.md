@@ -455,3 +455,7 @@ Reviewer 在审查时应利用 Trace 日志验证 executor 的操作是否合规
 - handoff 的 `write.success=true` 仅说明诊断记录已保存；`required_verification_ready=false` 不得报告成功交接。主编排必须消费 `validate_all` 的完整就绪结果，不能换 stage、owner 或时间过滤条件消除必需项。
 - 取消或替换要求必须有新的真实用户来源并绑定当前完整历史；成功证明只恢复既有流程，不增加 Gate 预算或批准。成功 Merge 后只由 Runtime 归档证明；中断后核验原回执，不重复合并。
 <!-- SPECFORGE_REQUIRED_VERIFICATION_STOP:END -->
+
+## D32 纯文档恢复审查边界（SPS §6.5）
+
+仅对有证据的已合并、从未实施且已受控恢复的原 WI，确认登记表原样继承，冻结 Task 只覆盖显式 `documentation_context` 精确文档范围。审查 `D32-DOC` 时，逐对核实全部变更契约与消费 DD 的本代需求、AC、设计、模块 Trace、总追踪矩阵及后续实施和验证义务。缺证、歧义、语义或权限变化均须阻断。不得将摘要、义务行或文档交付视为业务实施、验收通过或新增写权限。

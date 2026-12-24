@@ -716,10 +716,10 @@ DD-* | constrained_by | <Project 或 Module Contract ID>
 ---
 # Contract 消费者任务闭环
 
-1. Task Planner 必须从 Prospective Trace 反向取得本 WI 变化 Contract 的全部消费 DD、消费 Module 和对应 `code_paths`，并将其纳入 Task 与 `allowed_write_files`。
+1. 普通契约变更中，Task Planner 必须从 Prospective Trace 反向取得本 WI 变化 Contract 的全部消费 DD、消费 Module 和对应 `code_paths`，并将其纳入 Task 与 `allowed_write_files`。
 2. 不得仅按 Contract owner、`source_refs` 或文本中出现的 Contract ID 推导影响范围。
 3. Governance Relation Delta 区段中的 `ADD`、`REMOVE` 必须分别对应明确 Task；Contract Promotion 必须包含旧关系移除、新关系新增、消费者设计更新、迁移验证和兼容性结论。该区段固定使用 `SPECFORGE_GOVERNANCE_DELTA_START/END` 标记，不得把 ADD/REMOVE 混入既有 REQ 追溯矩阵。
-4. 任何正式消费者没有 Task、验证方法或批准写入范围时必须 blocked。
+4. 普通变更中，任何正式消费者没有 Task、验证方法或批准写入范围时必须 blocked。只有通过下文 D32 纯文档恢复逐项核验的规格矛盾纠正，才可登记后续义务，不能为此把业务路径加入冻结 Task。
 
 <!-- ERR-157_GOVERNANCE_RELATION_DELTA_CONTRACT:START -->
 ## ERR-157 Governance Relation Delta Operation Contract
@@ -763,3 +763,15 @@ AC 正文由需求 owner 持有。`AC-<MODULE_CODE>-<NNN>-<K>` 和旧式 `REQ-<M
 ## D32 冻结 Task 与纯文档交付
 
 纯文档角色只覆盖 Task 精确列明的普通 Markdown 文件，并引用真实 DD owner 的正文和约束；引用不授予其他模块的文件权限。原 WI 的实施前恢复不解除冻结 Task：不得改写其字节、路径、命令或验收。若当前角色修订无法兼容 Task，报告冲突并保持阻断，不能为通过 Gate 自动调整 Task。
+
+## D32 纯文档恢复的消费者义务（SPS §6.5）
+
+仅当 Runtime 证明同一 WI 已合并、从未实施且已受控恢复，正式代与不可变归档无漂移、登记表原样继承、冻结 Task 仅覆盖显式 `documentation_context` 的精确普通 Markdown 文件且无业务写权限，才可检查本例外。缺证或不适用时仍按普通消费者闭环处理。不能改冻结 Task、放宽 `allowed_write_files`、重放恢复或把原批准用于新代。
+
+1. 核对 `sf-design` 与 `sf-requirements` 对同代设计、业务 REQ 和 AC 的逐项审查。逐份比较全部已登记的正式与候选模块契约原件，包括 Schema 投影未保留的字段和嵌套操作。只允许澄清已存在的职责、约束或证据说明。行为、接口、数据形状、输入输出、异常、权限、身份、归属、依赖或消费者有变化，或只有摘要、自述、静态检查时，立即阻断。
+2. 从正式 Trace 与 Prospective Trace 的 `DD-* constrained_by Contract-ID` 反查每个改变的契约对应的全部消费者 DD。两代消费关系须一致，不能仅看触发清单、模块名、`source_refs` 或关系增量。逐对核实本代已登记的消费模块设计、模块 Trace 和总追踪矩阵。每行 REQ 必须由该 DD 正文明确引用，归属其消费模块且有真实业务 AC。模块 Trace 与总追踪矩阵中该 REQ 的行都须列出该 DD。TASK 只引用现有冻结文档任务。
+3. 仅由 `sf-task-planner` 在现有 `candidates/trace_delta.md` 的治理关系标记区外，为每个变更契约与消费 DD 的组合各写一行普通文本。以下是列格式，实际写入时替换全部占位符。
+
+D32-DOC | <Contract-ID> | <DD-ID> | <TASK-ID> | <REQ-ID> | <具体后续实施义务> | <验证方法及预期>
+
+不使用代码围栏、列表前缀或表头，行首尾不加竖线，列内不得含竖线。逐对写清后续要实施的具体边界、验证步骤与可观察预期。末列必须写明至少一个与义务相符且在该 REQ 两张追踪表中均已列明的证据通道，可选 `E-IT`、`E-API`、`E-UI`、`E-DOC`、`E-EXT`、`E-LIC`、`E-UNIT`、`E-MANUAL`。不得留空、占位、复制通用说明或用摘要替代。将行集合与全部契约和消费者逐对复核，缺项、重复、额外或漂移均阻断。该清单不创建治理边，不替代原追踪矩阵，不增加授权，不计作实施或验证通过。后续实施必须另行规划、批准、授权和验真。

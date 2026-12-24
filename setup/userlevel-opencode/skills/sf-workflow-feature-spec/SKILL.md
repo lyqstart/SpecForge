@@ -830,9 +830,21 @@ user_response_quote="用户原话"
 ## Contract 消费者闭环
 
 - 设计阶段用 `DD-* constrained_by Contract-ID` 在 `candidates/trace_delta.md` 的 `SPECFORGE_GOVERNANCE_DELTA_START/END` 标记区段登记消费者变化；同一文件原有的 REQ→AC→DD→TASK 追溯内容继续保留。
-- Contract 变化必须从 Prospective Trace 展开全部消费 Module，并在同一个 WI 中完成 Design、Task、Code Permission、Implementation 和 Verification 闭环。
+- 除下文 D32 纯文档恢复中已核实的规格矛盾纠正外，Contract 变化必须从 Prospective Trace 展开全部消费 Module，并在同一个 WI 中完成 Design、Task、Code Permission、Implementation 和 Verification 闭环。
 - Merge 保留 `trace_delta.md` 中完整的 REQ 追溯内容，并仅对正式 `trace_matrix.md` 的 Governance Relations 标记区段执行 `Current Governance Relations + ADD - REMOVE`；不得用治理 Delta 覆盖整个正式 Trace 文档。
 - Module `trace.md` 由正式 Project Trace 自动生成，不得独立编辑。
+
+### D32 纯文档恢复的消费者义务（SPS §6.5）
+
+仅限 Runtime 证明的原 WI 已合并、从未实施且已受控恢复，正式代和归档无漂移、登记表原样继承、冻结 Task 仅对应显式 `documentation_context` 的精确普通 Markdown 文件且无业务写权限。无证明仍按普通规则，不能改变冻结 Task、范围或权限。
+
+- `sf-design` 与 `sf-requirements` 对照本代设计、业务 REQ 与 AC，逐项比较全部已登记的正式与候选模块契约原件，含 Schema 投影未保留的字段和嵌套操作。只可澄清既有职责、约束或证据说明。行为、接口、数据形状、输入输出、异常、权限、身份、归属、依赖和消费者均须不变。缺证、语义变化或歧义即停，不接受摘要或自述替代。
+- `sf-task-planner` 从正式 Trace 与 Prospective Trace 的 `DD-* constrained_by Contract-ID` 反查全部消费者，不依赖触发清单或治理边增量。核对每个消费者 DD 的同代设计、DD 正文明确引用且归属该消费模块的业务 REQ 与 AC、模块 Trace、总追踪矩阵和冻结文档任务。两张追踪表中该 REQ 的行均须有该 DD。
+- 仅由 `sf-task-planner` 在现有 `candidates/trace_delta.md` 治理关系标记区外，为每个变更契约与消费 DD 的组合各写一行普通文本，列格式如下。
+
+D32-DOC | <Contract-ID> | <DD-ID> | <TASK-ID> | <REQ-ID> | <具体后续实施义务> | <验证方法及预期>
+
+行首尾不加竖线，列内不得含竖线，不使用代码围栏、列表前缀或表头。按真实 ID 填写，写明具体实施边界、验证步骤与可观察预期。末列至少列一个与义务相符且在该 REQ 两张追踪表中均已列明的证据通道，可选 `E-IT`、`E-API`、`E-UI`、`E-DOC`、`E-EXT`、`E-LIC`、`E-UNIT`、`E-MANUAL`。空项、占位、复制、遗漏、重复、额外或漂移均拒绝。`sf-orchestrator` 逐对复核后才能重新封存、执行完整 Gate 并请用户单独批准新 Candidate。清单不创建治理边，不扩大权限，不计作已实施或验证通过。后续实施必须另行规划、批准、授权和验真。
 
 ### 治理原件完整读取与拒绝停机（SPS §9.2.9）
 

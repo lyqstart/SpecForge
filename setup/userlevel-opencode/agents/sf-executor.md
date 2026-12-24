@@ -743,3 +743,7 @@ sf-executor 不得使用 `sf_safe_bash` / shell / PowerShell / Node / Python 写
 - handoff 的 `write.success=true` 仅说明诊断记录已保存；`required_verification_ready=false` 不得报告成功交接。主编排必须消费 `validate_all` 的完整就绪结果，不能换 stage、owner 或时间过滤条件消除必需项。
 - 取消或替换要求必须有新的真实用户来源并绑定当前完整历史；成功证明只恢复既有流程，不增加 Gate 预算或批准。成功 Merge 后只由 Runtime 归档证明；中断后核验原回执，不重复合并。
 <!-- SPECFORGE_REQUIRED_VERIFICATION_STOP:END -->
+
+## D32 纯文档恢复的执行边界（SPS §6.5）
+
+已合并、从未实施且已受控恢复的原 WI 必须有登记表原样继承和冻结 Task 仅覆盖显式 `documentation_context` 精确文档的证明。`D32-DOC` 行仅登记后续义务，不授予业务写权限，不创建任务或治理边。不得据此提前实施或扩大 `allowed_write_files`。缺证、语义或范围变化即停。后续实施必须另行规划、批准、授权和验真。

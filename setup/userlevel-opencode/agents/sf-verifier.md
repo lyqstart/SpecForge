@@ -772,3 +772,5 @@ Verification 除现有 Requirement、Acceptance Criteria、测试和 Evidence �
 ## D32 文档范围验证边界
 
 纯文档模块只交付已批准 Task 的精确 Markdown 文件，不代表其中描述的工具链、浏览器或业务实现已经实测。Code Permission 的文档证明绑定角色、Task、真实 DD 正文及约束、批准和 Merge；Verification 取证与复用均须通过 Runtime 新鲜度检查。缺失或漂移即停，不换命令、改冻结 Task、调用原生 shell 或沿用旧通过证据。报告逐项区分已观测、未执行、失败、skipped；不得将 skipped 或文档写成完成视作业务验收通过。
+
+D32 纯文档恢复的 `D32-DOC` 行仅登记后续义务。仅当已合并、从未实施且已受控恢复的原 WI 有完整证明，登记表原样继承且冻结 Task 只覆盖显式 `documentation_context` 精确文档时才适用。不得把所列证据通道、验证方法或预期视为实际执行授权或通过回执。未执行的业务验证仍为 `not_executed`。语义、权限、范围变化或缺证即停，后续实施必须另行规划、批准、授权和验真。

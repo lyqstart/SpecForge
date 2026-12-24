@@ -846,3 +846,11 @@ constrained_by: <约束来源>
 ## D32 显式纯文档模块
 
 跨模块 DD 仅是引用，不能充当当前模块自有决策。纯文档模块必须通过受控 module_definition Candidate 显式声明 implementation_kind=documentation_context，精确 code_paths 仅为普通 .md 文件；不得有自有 DD 定义或内部 Contract。需求文档使用既有 requirements_role: reference_context，不计作新的需求正文。Task 每个文件必须引用同代唯一真实 owner 的 DD 正文及完整约束；不能补造占位 DD、按 CORE 名称推断豁免或直接改正式规格。角色变更必须重新 Gate、用户批准及 Merge。实施前恢复期间冻结 Task 原样保留，只修订被授权的非 Task 候选。
+
+## D32 纯文档恢复的契约审查（SPS §6.5）
+
+仅当 Runtime 证明原 WI 已合并、从未实施且已受控恢复，正式代和归档无漂移、登记表原样继承、冻结 Task 只覆盖显式 `documentation_context` 的精确文档路径且无业务写权限，才可按本节澄清既有规格矛盾。缺证仍按普通规则阻断。
+
+逐份比较全部已登记的正式与候选模块契约原件，检查 Schema 投影未保留的字段和嵌套操作。对照同代设计及 `sf-requirements` 核实的业务 REQ 与 AC，逐项说明职责、约束或证据文字的冲突及修正依据。内部验证结果只能澄清既有证据义务。行为、接口、数据形状、输入输出、异常、权限、身份、归属、依赖和消费者均须不变。歧义或变化即停，不能以摘要、自述或静态检查证明语义不变。
+
+从正式 Trace 与 Prospective Trace 反查全部消费 DD。核对每个 DD 正文明确引用的本模块 REQ、业务 AC、模块 Trace 和总追踪矩阵，向 `sf-task-planner` 逐对提交契约、DD、对应需求及后续实施与验证依据。仅任务规划者写入 `D32-DOC` 义务行，设计角色不得改写追踪表、冻结 Task 或权限。

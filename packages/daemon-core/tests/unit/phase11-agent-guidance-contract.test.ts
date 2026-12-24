@@ -50,6 +50,45 @@ describe('Phase 11 agent guidance authority contract', () => {
     ]) expect(planner, token).toContain(token);
   });
 
+  it('keeps D32 document obligations separate from governance edges and execution authority', async () => {
+    const agents = resolve(repoRoot, 'setup/userlevel-opencode/agents');
+    const loadAgent = (name: string) => readFile(resolve(agents, `sf-${name}.md`), 'utf8');
+    const roles = ['orchestrator', 'requirements', 'design', 'task-planner', 'reviewer', 'executor', 'verifier'];
+    const texts = await Promise.all(roles.map(loadAgent));
+    const workflow = await readFile(featureSkillPath, 'utf8');
+    const row = 'D32-DOC | <Contract-ID> | <DD-ID> | <TASK-ID> | <REQ-ID> | <具体后续实施义务> | <验证方法及预期>';
+    for (const text of [...texts, workflow]) {
+      for (const item of ['已合并', '从未实施', '已受控恢复', '登记表原样继承', '冻结 Task', 'documentation_context', 'D32-DOC']) {
+        expect(text).toContain(item);
+      }
+    }
+    const [orchestrator, requirements, design, planner, reviewer, executor, verifier] = texts;
+    for (const text of [orchestrator, requirements, design, planner, workflow]) {
+      for (const item of ['Schema 投影未保留的字段和嵌套操作', '正式 Trace 与 Prospective Trace', '正文明确引用', '模块 Trace', '总追踪矩阵']) {
+        expect(text).toContain(item);
+      }
+    }
+    for (const text of [planner, workflow]) {
+      const lines = text.split(/\r?\n/);
+      expect(lines.filter(line => line.includes('D32-DOC |'))).toEqual([row]);
+      const before = lines.slice(0, lines.indexOf(row));
+      expect(before.filter(line => /^\s*```/.test(line)).length % 2).toBe(0);
+      expect(before.lastIndexOf('<!-- SPECFORGE_GOVERNANCE_DELTA_START -->')).toBeLessThanOrEqual(
+        before.lastIndexOf('<!-- SPECFORGE_GOVERNANCE_DELTA_END -->'),
+      );
+      for (const token of ['治理关系标记区外', '首尾不加竖线', '列内不得含竖线', '该 REQ 两张追踪表中均已列明',
+        'E-IT', 'E-API', 'E-UI', 'E-DOC', 'E-EXT', 'E-LIC', 'E-UNIT', 'E-MANUAL', '可观察预期', '不创建治理边']) {
+        expect(text).toContain(token);
+      }
+    }
+    expect(planner).toContain('不能改冻结 Task');
+    expect(workflow).toContain('同一个 WI 中完成 Design、Task、Code Permission、Implementation 和 Verification 闭环');
+    expect(orchestrator).toContain('仍需用户单独批准新 Candidate');
+    expect(reviewer).toContain('不得将摘要、义务行或文档交付视为业务实施');
+    expect(executor).toContain('不授予业务写权限');
+    expect(verifier).toContain('未执行的业务验证仍为 `not_executed`');
+  });
+
   it('locks task planner write scope to approved Impact Scope and Module ownership', async () => {
     const planner = await readFile(plannerPath, 'utf8');
     for (const token of [

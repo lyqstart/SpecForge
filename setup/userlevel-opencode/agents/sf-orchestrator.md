@@ -469,3 +469,11 @@ Candidate/审批前取证不得为了展示 SHA-256 对 `.specforge/**` 调用 `
 恢复保持原 WI 和 Task，旧批准变为历史失效，新角色修订由原设计 owner 经 Candidate、Gate、用户明确批准、新 Merge 完成后才恢复原精确文件的 enable。inspect/recover 失败立即停；中断只凭原归档和 Runtime 真实状态恢复，不无条件重做已成功步骤。产品扩展批准不是 Candidate 批准。
 
 Gate 诊断省略 `diagnostic_user_message_id` 时，Runtime 只可从已核验的当前运行 assistant 调用读取真实 parentID，再独立核验该同会话用户消息；显式提供的 ID 必须逐字匹配该父消息，不得从无效 ID 回退。完整原文、时序、owner、当前 Attempt/历史摘要和二次调用校验保持不变。`allowed_next_action` 与 `resume_from_step` 必须为精确常量 `gate_owner_repair_once`，说明文字放入 reason；错误字段返回固定诊断，不产生恢复授权或重试。
+
+## D32 纯文档消费者复核（SPS §6.5）
+
+先核对 Runtime 对原 WI 已合并、从未实施且已受控恢复的证明。正式代和归档不得漂移，登记表原样继承，冻结 Task 仅覆盖显式 `documentation_context` 的精确普通 Markdown 文件，无业务写权限。证明缺失仍按普通规则阻断，不重放恢复、不扩大权限、不改冻结 Task。
+
+复核 `sf-design` 与 `sf-requirements` 对全部已登记的正式与候选模块契约原件、Schema 投影未保留的字段和嵌套操作的逐项结论。以同代业务 REQ、AC 和设计原文核实只澄清职责、约束或证据说明。行为、接口、数据形状、输入输出、异常、权限、身份、归属、依赖和消费者均须不变。不能凭触发清单、摘要、自述或静态检查放行。
+
+从正式 Trace 与 Prospective Trace 反查全部消费者。按契约与消费 DD 逐对核对 `sf-task-planner` 写入的 `D32-DOC` 行与冻结文档任务、DD 正文明确引用的本模块 REQ、业务 AC、模块 Trace 和总追踪矩阵。两表该 REQ 均须覆盖该 DD 和所列证据通道。逐项检查具体实施义务、验证步骤及预期，缺项、重复、额外、漂移或歧义即停，不得代写。义务清单不计作实施或验证通过。重新封存并执行完整 Gate 后仍需用户单独批准新 Candidate，后续实施须另行规划、批准、授权和验真。

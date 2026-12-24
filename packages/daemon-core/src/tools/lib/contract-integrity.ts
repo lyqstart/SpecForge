@@ -10,6 +10,7 @@ import { SPEC_DIR_NAME } from '@specforge/types/directory-layout';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { checkRecoveredContractCarryForward } from './recovered-contract-carry-forward';
+import { checkDocumentationContractCoverage } from './documentation-contract-coverage';
 import {
   ContractRegistrySchema,
   extractModuleFromDdId,
@@ -498,6 +499,7 @@ export async function checkContractIntegrity(input: {
   const declaredProjectContractChange = CONTRACT_CHANGE_CLASSIFICATION_KEYS.some(
     key => contractClassification.values[key] === true
   );
+  let recoveryVerified = false;
   if (declaredProjectContractChange) {
     const semanticChange =
       registryTargeted && hasProjectContractSemanticChange(beforeRegistry, afterRegistry);
@@ -509,6 +511,7 @@ export async function checkContractIntegrity(input: {
           })
         : undefined;
     inputFiles.push(...(carryForward?.inputFiles ?? []));
+    recoveryVerified = carryForward?.passed === true;
     const satisfied = semanticChange || carryForward?.passed === true;
     checks.push({
       check_id: 'contract_registry_semantic_change_required',
@@ -531,6 +534,24 @@ export async function checkContractIntegrity(input: {
     prospective: true,
   });
   inputFiles.push(...current.inputFiles, ...prospective.inputFiles);
+  const coverage = await checkDocumentationContractCoverage({
+    projectRoot: input.projectRoot,
+    workItemDir: input.workItemDir,
+    current,
+    prospective,
+    recoveryVerified,
+  });
+  if (coverage.applicable) {
+    inputFiles.push(...coverage.inputFiles);
+    checks.push({
+      check_id: 'documentation_contract_consumer_coverage',
+      description:
+        'Recovered documentation corrections bind every formal consumer to a future obligation',
+      passed: coverage.passed,
+      severity: coverage.passed ? undefined : 'error',
+      details: coverage.details,
+    });
+  }
 
   checks.push({
     check_id: 'contract_trace_projection_valid',
